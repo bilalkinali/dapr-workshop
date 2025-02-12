@@ -61,7 +61,7 @@ public class PizzaOrderingWorkflow : Workflow<Order, Order>
                 nameof(DeliveryActivity),
                 cookingResult);
 
-            var deliveryResult = await context.WaitForExternalEventAsync<Order>("CookComplete");
+            var deliveryResult = await context.WaitForExternalEventAsync<Order>("DeliveryComplete");
 
             if (deliveryResult.Status != "delivered")
             {

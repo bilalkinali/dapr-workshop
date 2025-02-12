@@ -42,13 +42,13 @@ public class WorkflowController : ControllerBase
         return Ok(message);
     }
 
-    [HttpPost("deliver-status")]
+    [HttpPost("delivery-status")]
     [Topic("pizzapubsub", "workflow-delivery")]
     public async Task<IActionResult> DeliverStatus(DeliveryResultMessage message)
     {
         _logger.LogInformation($"Received workflow status for workflow {message.WorkflowId}");
         var order = MessageHelper.FillOrder(message);
-        await RaiseEventAsync("DeliverComplete", order, message.WorkflowId);
+        await RaiseEventAsync("DeliveryComplete", order, message.WorkflowId);
         return Ok(message);
     }
 
