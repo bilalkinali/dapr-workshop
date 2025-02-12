@@ -1,3 +1,4 @@
+using Dapr;
 using Microsoft.AspNetCore.Mvc;
 using PizzaOrder.Models;
 using PizzaOrder.Services;
@@ -54,6 +55,7 @@ public class OrderController : ControllerBase
     }
 
     [HttpPost("/orders-sub")]
+    [Topic("pizzapubsub", "orders")]
     public async Task<IActionResult> HandleOrderUpdate(Order cloudEvent)
     {
         _logger.LogInformation("Received order update for order {OrderId}", 

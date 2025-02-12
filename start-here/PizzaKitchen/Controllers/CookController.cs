@@ -1,6 +1,8 @@
+using Dapr;
 using Microsoft.AspNetCore.Mvc;
-using PizzaKitchen.Models;
+using Dapr.Client;
 using PizzaKitchen.Services;
+using PizzaShared.Messages.Kitchen;
 
 namespace PizzaKitchen.Controllers;
 
@@ -8,20 +10,24 @@ namespace PizzaKitchen.Controllers;
 [Route("[controller]")]
 public class CookController : ControllerBase
 {
+    private readonly DaprClient _daprClient;
     private readonly ICookService _cookService;
     private readonly ILogger<CookController> _logger;
 
-    public CookController(ICookService cookService, ILogger<CookController> logger)
+    public CookController(DaprClient daprClient, ICookService cookService, ILogger<CookController> logger)
     {
+        _daprClient = daprClient;
         _cookService = cookService;
         _logger = logger;
     }
 
-    [HttpPost]
-    public async Task<ActionResult<Order>> Cook(Order order)
+    [Topic("pizzapubsub", "kitchen")]
+    public async Task<ActionResult> Cook(CookMessage cookMessage)
     {
-        _logger.LogInformation("Starting cooking for order: {OrderId}", order.OrderId);
-        var result = await _cookService.CookPizzaAsync(order);
-        return Ok(result);
+        _logger.LogInformation("Starting cooking for order: {OrderId}", cookMessage.OrderId);
+        var result = await _cookService.CookPizzaAsync(cookMessage);
+
+        await _daprClient.PublishEventAsync("pizzapubsub", "workflow-kitchen", result);
+        return Ok();
     }
 }
