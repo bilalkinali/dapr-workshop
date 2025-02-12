@@ -1,50 +1,46 @@
 using Aspire.Hosting.Dapr;
-using Projects;
+using System.Collections.Immutable;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var statestore = builder.AddDaprStateStore("pizzastatestore");
-var pubsubComponent = builder.AddDaprPubSub("pizzapubsub");
-
-builder.AddProject<PizzaOrder>("pizzaorderservice")
+builder.AddProject<Projects.PizzaOrder>("pizzaorderservice")
     .WithDaprSidecar(new DaprSidecarOptions
     {
         AppId = "pizza-order",
-        DaprHttpPort = 3501
-    })
-    .WithReference(statestore)
-    .WithReference(pubsubComponent);
+        DaprHttpPort = 3501,
+        ResourcesPaths = ImmutableHashSet.Create("../resources")
+    });
 
-builder.AddProject<PizzaKitchen>("pizzakitchenservice")
+builder.AddProject<Projects.PizzaKitchen>("pizzakitchenservice")
     .WithDaprSidecar(new DaprSidecarOptions
     {
         AppId = "pizza-kitchen",
-        DaprHttpPort = 3503
-    })
-    .WithReference(pubsubComponent);
+        DaprHttpPort = 3503,
+        ResourcesPaths = ImmutableHashSet.Create("../resources")
+    });
 
-builder.AddProject<PizzaStorefront>("pizzastorefrontservice")
+builder.AddProject<Projects.PizzaStorefront>("pizzastorefrontservice")
     .WithDaprSidecar(new DaprSidecarOptions
     {
         AppId = "pizza-storefront",
-        DaprHttpPort = 3502
-    })
-    .WithReference(pubsubComponent);
+        DaprHttpPort = 3502,
+        ResourcesPaths = ImmutableHashSet.Create("../resources")
+    });
 
-builder.AddProject<PizzaDelivery>("pizzadeliveryservice")
+builder.AddProject<Projects.PizzaDelivery>("pizzadeliveryservice")
     .WithDaprSidecar(new DaprSidecarOptions
     {
         AppId = "pizza-delivery",
-        DaprHttpPort = 3504
-    })
-    .WithReference(pubsubComponent);
+        DaprHttpPort = 3504,
+        ResourcesPaths = ImmutableHashSet.Create("../resources")
+    });
 
-builder.AddProject<PizzaWorkflow>("pizzaworkflowservice")
+builder.AddProject<Projects.PizzaWorkflow>("pizzaworkflowservice")
     .WithDaprSidecar(new DaprSidecarOptions
     {
         AppId = "pizza-workflow",
-        DaprHttpPort = 3505
-    })
-    .WithReference(pubsubComponent);
+        DaprHttpPort = 3505,
+        ResourcesPaths = ImmutableHashSet.Create("../resources")
+    });
 
 builder.Build().Run();
